@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 type NavItem = { href: string; label: string };
 
@@ -15,48 +14,72 @@ export function MobileNav({
 }) {
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle("lenis-stopped", open);
+    return () => document.documentElement.classList.remove("lenis-stopped");
+  }, [open]);
+
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Zamknij menu" : "Otwórz menu"}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-steel/20 text-steel"
+        className="relative z-[60] flex h-11 w-11 flex-col items-center justify-center gap-[5px]"
       >
-        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        <span
+          className={`h-px w-6 bg-fg transition-transform duration-300 ${open ? "translate-y-[6px] rotate-45" : ""}`}
+        />
+        <span className={`h-px w-6 bg-fg transition-opacity duration-300 ${open ? "opacity-0" : ""}`} />
+        <span
+          className={`h-px w-6 bg-fg transition-transform duration-300 ${open ? "-translate-y-[6px] -rotate-45" : ""}`}
+        />
       </button>
 
-      {open && (
-        <div className="absolute inset-x-0 top-full border-b border-line bg-paper/98 px-4 py-4 shadow-[0_20px_40px_-25px_rgba(36,48,53,0.35)] backdrop-blur">
-          <nav className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-base font-medium text-ink/80 hover:bg-white hover:text-ink"
-              >
-                {item.label}
-              </Link>
-            ))}
+      <div
+        className={`fixed inset-0 z-50 bg-bg transition-[opacity,visibility] duration-500 ${
+          open ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      >
+        <div className="grain-layer" aria-hidden />
+        <nav className="shell flex h-full flex-col justify-center gap-1">
+          {navItems.map((item, i) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="border-b border-line py-4 font-display text-4xl font-semibold tracking-wide uppercase transition-colors hover:text-accent"
+              style={{
+                transitionDelay: open ? `${120 + i * 45}ms` : "0ms",
+                transform: open ? "none" : "translateY(20px)",
+                opacity: open ? 1 : 0,
+                transitionProperty: "transform, opacity, color",
+                transitionDuration: "600ms",
+                transitionTimingFunction: "var(--ease-out-expo)",
+              }}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="mt-8 flex flex-col gap-3">
             <Link
               href={authLink.href}
               onClick={() => setOpen(false)}
-              className="mt-2 rounded-xl bg-steel px-3 py-2.5 text-base font-medium text-paper"
+              className="rounded-full border border-line-strong px-5 py-3 text-center font-display text-sm font-semibold tracking-[0.16em] uppercase"
             >
               {authLink.label}
             </Link>
             <Link
-              href="#rezerwacja"
+              href="/#rezerwacja"
               onClick={() => setOpen(false)}
-              className="rounded-xl bg-rust px-3 py-2.5 text-center text-base font-semibold tracking-wide text-white uppercase"
+              className="rounded-full bg-accent px-5 py-3 text-center font-display text-sm font-semibold tracking-[0.16em] text-bg uppercase"
             >
               Zarezerwuj termin
             </Link>
-          </nav>
-        </div>
-      )}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }

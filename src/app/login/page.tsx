@@ -24,15 +24,28 @@ export default async function LoginPage({
       : "/panel";
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
-      <p className="text-sm font-medium tracking-[0.2em] text-rust uppercase">Panel</p>
-      <h1 className="mt-2 font-display text-5xl font-semibold tracking-wide uppercase">
-        Mechanik
-      </h1>
-      <p className="mt-3 mb-8 text-ink/70">
-        Konto demo: <span className="font-medium text-ink">mechanik@slot.dev</span> / haslo123
-      </p>
-      <LoginForm callbackUrl={safeCallbackUrl} />
+    <div className="shell flex flex-1 items-center py-40">
+      <div className="grid w-full gap-16 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+        <div>
+          <p className="font-mono text-xs tracking-[0.28em] text-fg-mute uppercase">Panel</p>
+          <h1 className="mt-4 font-display text-[clamp(3rem,8vw,6rem)] leading-[0.9] font-semibold uppercase">
+            Mechanik
+          </h1>
+          <p className="mt-6 max-w-sm text-fg-dim">
+            Grafik dnia: potwierdź, oznacz jako zrobione albo odwołaj. Rezerwacje
+            klientów pojawiają się tu od razu.
+          </p>
+          <p className="mt-8 inline-flex flex-col gap-1 rounded-2xl border border-line bg-surface px-5 py-4 font-mono text-xs text-fg-dim">
+            <span className="text-fg-mute">Konto demo</span>
+            <span className="text-fg">mechanik@slot.dev</span>
+            <span className="text-fg">haslo123</span>
+          </p>
+        </div>
+
+        <div className="rounded-[2rem] border border-line bg-surface p-8 sm:p-10">
+          <LoginForm callbackUrl={safeCallbackUrl} />
+        </div>
+      </div>
     </div>
   );
 }

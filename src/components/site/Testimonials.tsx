@@ -1,6 +1,5 @@
-import { Star } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
-import { SectionHeading } from "@/components/site/WhyUs";
+import { Section, SectionHeading } from "@/components/site/Section";
 
 const REVIEWS = [
   {
@@ -13,7 +12,7 @@ const REVIEWS = [
     name: "Kasia N.",
     car: "Wymiana opon",
     quote:
-      "Podobało mi się, że od razu widziałam, które godziny są zajęte. Nie musiałam dzwonić i pytać — po prostu wybrałam wolny slot.",
+      "Od razu widziałam, które godziny są zajęte. Nie musiałam dzwonić i pytać — po prostu wybrałam wolny slot.",
   },
   {
     name: "Tomek R.",
@@ -25,36 +24,26 @@ const REVIEWS = [
 
 export function Testimonials() {
   return (
-    <section id="opinie" className="scroll-mt-24 bg-steel py-20 text-paper sm:py-24">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <Reveal>
-          <SectionHeading
-            eyebrow="Opinie klientów"
-            title="Zaufali nam kierowcy z Warszawy"
-          />
-        </Reveal>
+    <Section id="opinie" className="border-t border-line bg-bg-raise">
+      <SectionHeading eyebrow="Opinie klientów" title="Zaufali nam kierowcy z Warszawy" />
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-3">
-          {REVIEWS.map((review, index) => (
-            <Reveal key={review.name} delay={index * 100}>
-              <figure className="flex h-full flex-col rounded-3xl border border-white/10 bg-white/5 p-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.08]">
-                <div className="flex gap-1 text-rust" aria-hidden>
-                  {Array.from({ length: 5 }).map((_, starIndex) => (
-                    <Star key={starIndex} className="h-4 w-4 fill-current" />
-                  ))}
-                </div>
-                <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-paper/80">
-                  „{review.quote}”
-                </blockquote>
-                <figcaption className="mt-5 border-t border-white/10 pt-4 text-sm">
-                  <span className="font-semibold text-paper">{review.name}</span>
-                  <span className="text-paper/50"> · {review.car}</span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
+      <div className="mt-16 grid gap-5 md:grid-cols-3">
+        {REVIEWS.map((review, index) => (
+          <Reveal key={review.name} delay={index * 90}>
+            <figure className="flex h-full flex-col justify-between rounded-3xl border border-line bg-bg p-8">
+              <blockquote className="font-display text-xl leading-snug tracking-wide text-fg">
+                <span className="text-accent">“</span>
+                {review.quote}
+                <span className="text-accent">”</span>
+              </blockquote>
+              <figcaption className="mt-8 flex items-center justify-between border-t border-line pt-5 font-mono text-xs tracking-wider text-fg-mute uppercase">
+                <span className="text-fg-dim">{review.name}</span>
+                <span>{review.car}</span>
+              </figcaption>
+            </figure>
+          </Reveal>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }

@@ -13,12 +13,13 @@ export type BoardBooking = {
   startHour: number;
   status: BookingStatus;
   serviceName: string;
+  note: string | null;
 };
 
 export function DayBoard({ bookings }: { bookings: BoardBooking[] }) {
   if (bookings.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-line bg-white/50 px-6 py-12 text-center text-ink/60">
+      <p className="rounded-2xl border border-dashed border-line bg-surface px-6 py-16 text-center font-mono text-sm text-fg-mute">
         Brak rezerwacji na ten dzień.
       </p>
     );
@@ -48,82 +49,114 @@ function BookingCard({ booking }: { booking: BoardBooking }) {
   }
 
   return (
-    <li className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="font-display text-3xl font-semibold tracking-wide text-steel">
+    <li
+      className={`rounded-2xl border border-line bg-surface p-5 transition-opacity sm:p-6 ${
+        cancelled ? "opacity-55" : ""
+      }`}
+    >
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex gap-5">
+          <span className="font-display text-3xl font-semibold text-accent tabular-nums">
             {formatHour(booking.startHour)}
-          </p>
-          <p className="mt-1 text-lg font-medium">{booking.customerName}</p>
-          <p className="text-sm text-ink/60">{booking.customerPhone}</p>
-          <p className="mt-2 text-sm">{booking.serviceName}</p>
+          </span>
+          <span className="h-full w-px bg-line" />
+          <div>
+            <p className="text-lg font-medium text-fg">{booking.customerName}</p>
+            <a
+              href={`tel:${booking.customerPhone}`}
+              className="link-sweep font-mono text-xs text-fg-mute hover:text-fg"
+            >
+              {booking.customerPhone}
+            </a>
+            <p className="mt-2 text-sm text-fg-dim">{booking.serviceName}</p>
+            {booking.note && (
+              <p className="mt-3 max-w-prose rounded-lg border-l-2 border-accent/50 bg-bg px-3 py-2 text-sm leading-relaxed whitespace-pre-line text-fg-dim">
+                {booking.note}
+              </p>
+            )}
+          </div>
         </div>
+
         <div className="flex flex-col items-start gap-3 sm:items-end">
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase ring-1 ${STATUS_CLASS[booking.status]}`}
+            className={`rounded-full px-3 py-1 font-mono text-[0.6rem] font-semibold tracking-widest uppercase ring-1 ${STATUS_CLASS[booking.status]}`}
           >
             {STATUS_LABEL[booking.status]}
           </span>
+
           {!cancelled && (
             <div className="flex flex-wrap gap-2">
-              {booking.status !== BookingStatus.CONFIRMED &&
-                booking.status !== BookingStatus.DONE && (
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() =>
-                      run(() => updateStatusAction(booking.id, BookingStatus.CONFIRMED))
-                    }
-                    className="rounded-full border border-steel/20 px-3 py-1.5 text-sm hover:border-steel"
-                  >
-                    Potwierdź
-                  </button>
-                )}
-              {booking.status !== BookingStatus.DONE && (
-                <button
-                  type="button"
+              {booking.status !== BookingStatus.CONFIRMED && booking.status !== BookingStatus.DONE && (
+                <ActionButton
+                  onClick={() => run(() => updateStatusAction(booking.id, BookingStatus.CONFIRMED))}
                   disabled={pending}
-                  onClick={() =>
-                    run(() => updateStatusAction(booking.id, BookingStatus.DONE))
-                  }
-                  className="rounded-full border border-emerald-800/20 px-3 py-1.5 text-sm text-emerald-800 hover:border-emerald-800"
+                >
+                  Potwierdź
+                </ActionButton>
+              )}
+              {booking.status !== BookingStatus.DONE && (
+                <ActionButton
+                  tone="ok"
+                  onClick={() => run(() => updateStatusAction(booking.id, BookingStatus.DONE))}
+                  disabled={pending}
                 >
                   Zrobione
-                </button>
+                </ActionButton>
               )}
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => setConfirmCancel(true)}
-                className="rounded-full border border-rust/20 px-3 py-1.5 text-sm text-rust hover:border-rust"
-              >
-                Odwołaj
-              </button>
-              {confirmCancel && (
+              {!confirmCancel ? (
+                <ActionButton tone="accent" onClick={() => setConfirmCancel(true)} disabled={pending}>
+                  Odwołaj
+                </ActionButton>
+              ) : (
                 <>
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => run(() => cancelBookingAction(booking.id))}
-                    className="rounded-full bg-rust px-3 py-1.5 text-sm text-white"
+                    className="rounded-full bg-accent px-3 py-1.5 font-mono text-[0.65rem] tracking-widest text-bg uppercase"
                   >
-                    Na pewno odwołać
+                    Na pewno
                   </button>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => setConfirmCancel(false)}
-                    className="rounded-full border border-steel/20 px-3 py-1.5 text-sm"
-                  >
+                  <ActionButton onClick={() => setConfirmCancel(false)} disabled={pending}>
                     Zostaw
-                  </button>
+                  </ActionButton>
                 </>
               )}
             </div>
           )}
         </div>
       </div>
-      {error && <p className="mt-3 text-sm text-rust">{error}</p>}
+      {error && <p className="mt-3 font-mono text-xs text-accent-bright">{error}</p>}
     </li>
+  );
+}
+
+function ActionButton({
+  children,
+  onClick,
+  disabled,
+  tone = "default",
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  tone?: "default" | "ok" | "accent";
+}) {
+  const toneClass = {
+    default: "border-line-strong text-fg-dim hover:border-fg hover:text-fg",
+    ok: "border-ok/30 text-ok hover:border-ok",
+    accent: "border-accent/30 text-accent hover:border-accent",
+  }[tone];
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      data-cursor="hot"
+      className={`rounded-full border px-3 py-1.5 font-mono text-[0.65rem] tracking-widest uppercase transition-colors disabled:opacity-50 ${toneClass}`}
+    >
+      {children}
+    </button>
   );
 }

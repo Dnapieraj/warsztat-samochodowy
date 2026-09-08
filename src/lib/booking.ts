@@ -56,7 +56,7 @@ export async function createPublicBooking(raw: PublicBookingInput) {
     throw new BookingError(parsed.error.issues[0]?.message ?? "Niepoprawne dane.");
   }
 
-  const { serviceId, dateKey, startHour, customerName } = parsed.data;
+  const { serviceId, dateKey, startHour, customerName, note } = parsed.data;
   const customerPhone = normalizePhone(parsed.data.customerPhone);
 
   if (dateKey < todayDateKey()) {
@@ -92,6 +92,7 @@ export async function createPublicBooking(raw: PublicBookingInput) {
           serviceId: service.id,
           customerName,
           customerPhone,
+          note: note ?? null,
           date: dateKeyToUtcDate(dateKey),
           startHour,
           status: BookingStatus.NEW,

@@ -20,6 +20,46 @@ function warsawDateOffset(daysFromToday: number): string {
   return base.toISOString().slice(0, 10);
 }
 
+/** Curated workshop menu. One 60-minute bay, so `durationMin` is the planned
+ *  time on the lift — the booking grid still books whole hours. */
+const SERVICES = [
+  {
+    name: "Wymiana oleju i filtrów",
+    description: "Olej silnikowy, filtr oleju, w razie potrzeby filtr powietrza i kabinowy.",
+    durationMin: 45,
+  },
+  {
+    name: "Wymiana opon i wyważanie",
+    description: "Sezonowa zmiana kół albo przełożenie opon na felgach z wyważeniem.",
+    durationMin: 60,
+  },
+  {
+    name: "Przegląd okresowy",
+    description: "Kontrola stanu technicznego przed sezonem albo dłuższą trasą.",
+    durationMin: 60,
+  },
+  {
+    name: "Klocki i tarcze hamulcowe",
+    description: "Wymiana klocków lub kompletu z tarczami na osi, kontrola płynu i przewodów.",
+    durationMin: 90,
+  },
+  {
+    name: "Serwis klimatyzacji",
+    description: "Odgrzybianie, kontrola szczelności i uzupełnienie czynnika.",
+    durationMin: 60,
+  },
+  {
+    name: "Diagnostyka komputerowa",
+    description: "Odczyt błędów, kasowanie, jazda testowa z rejestratorem parametrów.",
+    durationMin: 45,
+  },
+  {
+    name: "Inne — opisz usterkę",
+    description: "Nie wiesz, co to? Opisz objawy, a mechanik zdiagnozuje problem na miejscu.",
+    durationMin: 60,
+  },
+];
+
 async function main() {
   await prisma.slotLock.deleteMany();
   await prisma.booking.deleteMany();
@@ -37,35 +77,22 @@ async function main() {
     },
   });
 
-  const [oil, tires, inspection] = await Promise.all([
-    prisma.service.create({
-      data: {
-        workshopId: workshop.id,
-        name: "Wymiana oleju",
-        description: "Olej silnikowy i filtr. Około godziny na stanowisku.",
-        durationMin: 60,
-        sortOrder: 1,
-      },
-    }),
-    prisma.service.create({
-      data: {
-        workshopId: workshop.id,
-        name: "Wymiana opon",
-        description: "Sezonowa zmiana kół albo opon na felgach.",
-        durationMin: 60,
-        sortOrder: 2,
-      },
-    }),
-    prisma.service.create({
-      data: {
-        workshopId: workshop.id,
-        name: "Przegląd",
-        description: "Kontrola podstawowa przed sezonem albo dłuższą trasą.",
-        durationMin: 60,
-        sortOrder: 3,
-      },
-    }),
-  ]);
+  const services = await Promise.all(
+    SERVICES.map((service, index) =>
+      prisma.service.create({
+        data: {
+          workshopId: workshop.id,
+          name: service.name,
+          description: service.description,
+          durationMin: service.durationMin,
+          sortOrder: index + 1,
+        },
+      }),
+    ),
+  );
+
+  const byName = (needle: string) =>
+    services.find((s) => s.name.toLowerCase().includes(needle.toLowerCase())) ?? services[0];
 
   const passwordHash = await bcrypt.hash("haslo123", 10);
 
@@ -84,7 +111,7 @@ async function main() {
 
   const demoBookings = [
     {
-      serviceId: oil.id,
+      serviceId: byName("olej").id,
       customerName: "Jan Kowalski",
       customerPhone: "+48500100200",
       date: today,
@@ -92,20 +119,46 @@ async function main() {
       status: BookingStatus.NEW,
     },
     {
-      serviceId: inspection.id,
+      serviceId: byName("klocki").id,
       customerName: "Anna Nowak",
       customerPhone: "+48501111222",
       date: today,
-      startHour: 14,
+      startHour: 12,
       status: BookingStatus.CONFIRMED,
     },
     {
-      serviceId: tires.id,
+      serviceId: byName("klimatyzacji").id,
       customerName: "Piotr Zieliński",
       customerPhone: "+48600200300",
+      date: today,
+      startHour: 14,
+      status: BookingStatus.DONE,
+    },
+    {
+      serviceId: byName("opon").id,
+      customerName: "Ewa Wójcik",
+      customerPhone: "+48512333444",
       date: tomorrow,
       startHour: 9,
       status: BookingStatus.NEW,
+    },
+    {
+      serviceId: byName("diagnostyka").id,
+      customerName: "Michał Lewandowski",
+      customerPhone: "+48505666777",
+      date: tomorrow,
+      startHour: 11,
+      status: BookingStatus.CONFIRMED,
+      note: "Kontrolka silnika świeci od wczoraj, auto szarpie przy przyspieszaniu na niskich obrotach.",
+    },
+    {
+      serviceId: byName("inne").id,
+      customerName: "Katarzyna Mazur",
+      customerPhone: "+48511777888",
+      date: tomorrow,
+      startHour: 13,
+      status: BookingStatus.NEW,
+      note: "Piszczy przy hamowaniu, głównie na zimno. Klocki wymieniane rok temu. Słychać z przodu z prawej.",
     },
   ];
 
@@ -119,6 +172,7 @@ async function main() {
         date: dateOnly(row.date),
         startHour: row.startHour,
         status: row.status,
+        note: "note" in row ? row.note : null,
       },
     });
 

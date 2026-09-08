@@ -13,6 +13,7 @@ export type BoardBooking = {
   startHour: number;
   status: BookingStatus;
   serviceName: string;
+  note: string | null;
 };
 
 export function DayBoard({ bookings }: { bookings: BoardBooking[] }) {
@@ -68,6 +69,11 @@ function BookingCard({ booking }: { booking: BoardBooking }) {
               {booking.customerPhone}
             </a>
             <p className="mt-2 text-sm text-fg-dim">{booking.serviceName}</p>
+            {booking.note && (
+              <p className="mt-3 max-w-prose rounded-lg border-l-2 border-accent/50 bg-bg px-3 py-2 text-sm leading-relaxed whitespace-pre-line text-fg-dim">
+                {booking.note}
+              </p>
+            )}
           </div>
         </div>
 

@@ -65,6 +65,8 @@ model Booking {
   service       Service       @relation(fields: [serviceId], references: [id])
   customerName  String
   customerPhone String
+  /// Free-text from the customer: what's wrong with the car, symptoms, context.
+  note          String?
   date          DateTime      @db.Date
   startHour     Int
   status        BookingStatus @default(NEW)

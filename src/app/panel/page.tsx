@@ -90,6 +90,7 @@ export default async function PanelPage({
             startHour: booking.startHour,
             status: booking.status,
             serviceName: booking.service.name,
+            note: booking.note,
           }))}
         />
       </div>

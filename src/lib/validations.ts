@@ -26,6 +26,12 @@ export const publicBookingSchema = z.object({
     .min(2, "Podaj imię (min. 2 znaki).")
     .max(80, "Imię jest za długie."),
   customerPhone: phoneField,
+  note: z
+    .string()
+    .trim()
+    .max(1000, "Opis jest za długi (max 1000 znaków).")
+    .optional()
+    .transform((value) => (value ? value : undefined)),
 });
 
 export type PublicBookingInput = z.infer<typeof publicBookingSchema>;

@@ -40,6 +40,7 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
   const [startHour, setStartHour] = useState<number | null>(null);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [note, setNote] = useState("");
   const [slotCache, setSlotCache] = useState<Record<string, SlotDto[]>>({
     [initialDateKey]: initialSlots,
   });
@@ -54,6 +55,8 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
   const slots = slotCache[dateKey];
   const freeCount = slots?.filter((s) => s.available).length ?? 0;
   const selectedService = services.find((s) => s.id === serviceId);
+  const noteRequired = /inn[ey]|opisz|diagnost|uster/i.test(selectedService?.name ?? "");
+  const noteTrimmed = note.trim();
 
   useEffect(() => {
     if (slotCache[dateKey]) return;
@@ -76,6 +79,9 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
 
     if (!serviceId) return setFormError("Wybierz usługę.");
     if (startHour === null) return setFormError("Wybierz wolną godzinę.");
+    if (noteRequired && noteTrimmed.length < 10) {
+      return setFormError("Opisz krótko, co się dzieje z autem (min. 10 znaków).");
+    }
 
     startTransition(async () => {
       const result = await createBookingAction({
@@ -84,6 +90,7 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
         startHour,
         customerName,
         customerPhone,
+        note: noteTrimmed || undefined,
       });
 
       if (!result.ok) {
@@ -219,6 +226,35 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
         <StepHeading step={4} title="Twoje dane" className="sm:col-span-2" />
         <Field label="Imię" name="customerName" autoComplete="name" placeholder="Jan Kowalski" value={customerName} onChange={setCustomerName} />
         <Field label="Telefon" name="customerPhone" autoComplete="tel" inputMode="tel" placeholder="500 123 456" value={customerPhone} onChange={setCustomerPhone} />
+
+        <label className="block sm:col-span-2">
+          <span className="flex items-center justify-between font-mono text-[0.65rem] tracking-[0.2em] text-fg-mute uppercase">
+            <span>
+              {noteRequired ? "Opis usterki" : "Co się dzieje z autem?"}
+              {noteRequired ? (
+                <span className="text-accent"> — wymagane</span>
+              ) : (
+                <span className="text-fg-mute"> — opcjonalnie</span>
+              )}
+            </span>
+            <span className={noteTrimmed.length > 1000 ? "text-accent" : "text-fg-mute/60"}>
+              {noteTrimmed.length}/1000
+            </span>
+          </span>
+          <textarea
+            name="note"
+            rows={noteRequired ? 4 : 3}
+            maxLength={1200}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={
+              noteRequired
+                ? "Np. stuka w przednim zawieszeniu przy wybojach, od tygodnia, głównie z lewej strony."
+                : "Objawy, od kiedy, co już było robione — cokolwiek pomoże mechanikowi się przygotować."
+            }
+            className="mt-2 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-fg outline-none transition-colors placeholder:text-fg-mute/50 focus:border-accent"
+          />
+        </label>
       </fieldset>
 
       {formError && (

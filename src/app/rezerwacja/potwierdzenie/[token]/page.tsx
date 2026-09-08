@@ -78,6 +78,16 @@ export default async function ConfirmationPage({
             <Row label="Telefon" value={booking.customerPhone} />
             <Row label="Numer" value={booking.publicToken.slice(0, 8).toUpperCase()} mono />
           </dl>
+          {booking.note && (
+            <div className="border-t border-line px-8 py-5">
+              <p className="font-mono text-[0.65rem] tracking-[0.2em] text-fg-mute uppercase">
+                Twoje zgłoszenie
+              </p>
+              <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-fg-dim">
+                {booking.note}
+              </p>
+            </div>
+          )}
         </article>
 
         <Link

@@ -53,6 +53,11 @@ const SERVICES = [
     description: "Odczyt błędów, kasowanie, jazda testowa z rejestratorem parametrów.",
     durationMin: 45,
   },
+  {
+    name: "Inne — opisz usterkę",
+    description: "Nie wiesz, co to? Opisz objawy, a mechanik zdiagnozuje problem na miejscu.",
+    durationMin: 60,
+  },
 ];
 
 async function main() {
@@ -144,6 +149,16 @@ async function main() {
       date: tomorrow,
       startHour: 11,
       status: BookingStatus.CONFIRMED,
+      note: "Kontrolka silnika świeci od wczoraj, auto szarpie przy przyspieszaniu na niskich obrotach.",
+    },
+    {
+      serviceId: byName("inne").id,
+      customerName: "Katarzyna Mazur",
+      customerPhone: "+48511777888",
+      date: tomorrow,
+      startHour: 13,
+      status: BookingStatus.NEW,
+      note: "Piszczy przy hamowaniu, głównie na zimno. Klocki wymieniane rok temu. Słychać z przodu z prawej.",
     },
   ];
 
@@ -157,6 +172,7 @@ async function main() {
         date: dateOnly(row.date),
         startHour: row.startHour,
         status: row.status,
+        note: "note" in row ? row.note : null,
       },
     });
 

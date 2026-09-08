@@ -23,13 +23,15 @@ type Props = {
 const DAY_COUNT = 14;
 
 const weekdayFormatter = new Intl.DateTimeFormat("pl-PL", { weekday: "short", timeZone: "UTC" });
-const dayFormatter = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayNumberFormatter = new Intl.DateTimeFormat("pl-PL", { day: "numeric", timeZone: "UTC" });
+const monthFormatter = new Intl.DateTimeFormat("pl-PL", { month: "short", timeZone: "UTC" });
 
 function labelForDateKey(dateKey: string) {
   const date = new Date(`${dateKey}T00:00:00.000Z`);
   return {
     weekday: weekdayFormatter.format(date).replace(".", ""),
-    day: dayFormatter.format(date),
+    dayNumber: dayNumberFormatter.format(date),
+    month: monthFormatter.format(date).replace(".", ""),
   };
 }
 
@@ -148,7 +150,12 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
       {/* 2 — day */}
       <fieldset>
         <StepHeading step={2} title="Dzień" />
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-2" role="radiogroup" aria-label="Dzień">
+        <div
+          className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="radiogroup"
+          aria-label="Dzień"
+          data-lenis-prevent
+        >
           {days.map((day) => {
             const selected = day === dateKey;
             const label = labelForDateKey(day);
@@ -162,16 +169,21 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
                   setDateKey(day);
                   setStartHour(null);
                 }}
-                className={`min-w-[4.75rem] rounded-xl border px-3 py-3 text-center transition-colors duration-300 ${
+                className={`flex w-14 shrink-0 snap-start flex-col items-center gap-0.5 rounded-xl border py-2.5 transition-colors duration-300 ${
                   selected
                     ? "border-accent bg-accent text-bg"
                     : "border-line bg-surface hover:border-line-strong"
                 }`}
               >
-                <span className="block font-mono text-[0.6rem] tracking-widest uppercase opacity-70">
+                <span className="font-mono text-[0.55rem] tracking-wide uppercase opacity-60">
                   {label.weekday}
                 </span>
-                <span className="mt-1 block font-display text-base font-semibold">{label.day}</span>
+                <span className="font-display text-xl font-semibold leading-none">
+                  {label.dayNumber}
+                </span>
+                <span className="font-mono text-[0.55rem] uppercase opacity-60">
+                  {label.month}
+                </span>
               </button>
             );
           })}

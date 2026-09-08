@@ -1,5 +1,7 @@
 # Slot Warsztat
 
+**Demo na żywo:** [warsztat-samochodowy.vercel.app](https://warsztat-samochodowy.vercel.app)
+
 Rezerwacja terminów dla jednostanowiskowego warsztatu samochodowego. Klient wybiera
 usługę, dzień i godzinę (08:00–16:00, sloty 60-minutowe) — bez zakładania konta.
 Zajęte i minione godziny są zablokowane. Klient może też opisać własnymi słowami, co

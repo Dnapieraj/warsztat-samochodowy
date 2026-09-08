@@ -22,15 +22,8 @@ type Props = {
 
 const DAY_COUNT = 14;
 
-const weekdayFormatter = new Intl.DateTimeFormat("pl-PL", {
-  weekday: "short",
-  timeZone: "UTC",
-});
-const dayFormatter = new Intl.DateTimeFormat("pl-PL", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
+const weekdayFormatter = new Intl.DateTimeFormat("pl-PL", { weekday: "short", timeZone: "UTC" });
+const dayFormatter = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", timeZone: "UTC" });
 
 function labelForDateKey(dateKey: string) {
   const date = new Date(`${dateKey}T00:00:00.000Z`);
@@ -40,13 +33,7 @@ function labelForDateKey(dateKey: string) {
   };
 }
 
-export function BookingForm({
-  services,
-  initialDateKey,
-  initialSlots,
-  openHour,
-  closeHour,
-}: Props) {
+export function BookingForm({ services, initialDateKey, initialSlots, openHour, closeHour }: Props) {
   const router = useRouter();
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const [dateKey, setDateKey] = useState(initialDateKey);
@@ -65,21 +52,19 @@ export function BookingForm({
   }, []);
 
   const slots = slotCache[dateKey];
+  const freeCount = slots?.filter((s) => s.available).length ?? 0;
+  const selectedService = services.find((s) => s.id === serviceId);
 
   useEffect(() => {
     if (slotCache[dateKey]) return;
-
     let cancelled = false;
     fetchSlotsAction(dateKey)
       .then((next) => {
-        if (!cancelled) {
-          setSlotCache((prev) => ({ ...prev, [dateKey]: next }));
-        }
+        if (!cancelled) setSlotCache((prev) => ({ ...prev, [dateKey]: next }));
       })
       .catch(() => {
         if (!cancelled) setFormError("Nie udało się pobrać wolnych godzin.");
       });
-
     return () => {
       cancelled = true;
     };
@@ -89,14 +74,8 @@ export function BookingForm({
     event.preventDefault();
     setFormError(null);
 
-    if (!serviceId) {
-      setFormError("Wybierz usługę.");
-      return;
-    }
-    if (startHour === null) {
-      setFormError("Wybierz wolną godzinę.");
-      return;
-    }
+    if (!serviceId) return setFormError("Wybierz usługę.");
+    if (startHour === null) return setFormError("Wybierz wolną godzinę.");
 
     startTransition(async () => {
       const result = await createBookingAction({
@@ -120,39 +99,49 @@ export function BookingForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-8">
-      <section>
-        <StepHeading step={1} title="Usługa" />
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+    <form onSubmit={onSubmit} className="space-y-12 text-left">
+      {/* 1 — service */}
+      <fieldset>
+        <StepHeading
+          step={1}
+          title="Usługa"
+          hint={selectedService ? `${selectedService.durationMin} min na stanowisku` : undefined}
+        />
+        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Usługa">
           {services.map((service) => {
             const selected = service.id === serviceId;
             return (
               <button
                 key={service.id}
                 type="button"
+                role="radio"
+                aria-checked={selected}
                 onClick={() => setServiceId(service.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
+                className={`flex flex-col rounded-2xl border p-4 text-left transition-colors duration-300 ${
                   selected
-                    ? "border-rust bg-white shadow-[0_8px_24px_rgba(194,74,22,0.12)]"
-                    : "border-line bg-white/70 hover:border-rust/40"
+                    ? "border-accent bg-accent/10"
+                    : "border-line bg-surface hover:border-line-strong"
                 }`}
               >
-                <p className="font-display text-xl font-semibold tracking-wide uppercase">
+                <span className="font-display text-base font-semibold tracking-wide uppercase">
                   {service.name}
-                </p>
-                <p className="mt-1 text-sm text-ink/70">{service.description}</p>
-                <p className="mt-3 text-xs font-medium tracking-wide text-rust uppercase">
+                </span>
+                <span className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-fg-mute">
+                  {service.description}
+                </span>
+                <span className="mt-3 font-mono text-[0.6rem] tracking-widest text-accent uppercase">
                   {service.durationMin} min
-                </p>
+                </span>
               </button>
             );
           })}
         </div>
-      </section>
+      </fieldset>
 
-      <section>
+      {/* 2 — day */}
+      <fieldset>
         <StepHeading step={2} title="Dzień" />
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-2" role="radiogroup" aria-label="Dzień">
           {days.map((day) => {
             const selected = day === dateKey;
             const label = labelForDateKey(day);
@@ -160,55 +149,62 @@ export function BookingForm({
               <button
                 key={day}
                 type="button"
+                role="radio"
+                aria-checked={selected}
                 onClick={() => {
                   setDateKey(day);
                   setStartHour(null);
                 }}
-                className={`min-w-[4.75rem] rounded-2xl border px-3 py-3 text-center ${
+                className={`min-w-[4.75rem] rounded-xl border px-3 py-3 text-center transition-colors duration-300 ${
                   selected
-                    ? "border-steel bg-steel text-paper"
-                    : "border-line bg-white/70 text-ink hover:border-steel/40"
+                    ? "border-accent bg-accent text-bg"
+                    : "border-line bg-surface hover:border-line-strong"
                 }`}
               >
-                <span className="block text-[11px] uppercase tracking-wide opacity-70">
+                <span className="block font-mono text-[0.6rem] tracking-widest uppercase opacity-70">
                   {label.weekday}
                 </span>
-                <span className="font-display text-lg font-semibold">{label.day}</span>
+                <span className="mt-1 block font-display text-base font-semibold">{label.day}</span>
               </button>
             );
           })}
         </div>
-      </section>
+      </fieldset>
 
-      <section>
+      {/* 3 — hour */}
+      <fieldset>
         <StepHeading
           step={3}
           title={`Godzina · ${formatHour(openHour)}–${formatHour(closeHour)}`}
+          hint={slots ? `${freeCount} wolnych` : "ładuję…"}
         />
-        <p className="mt-1 text-sm text-ink/60">Zajęty albo miniony slot nie da się kliknąć.</p>
-        {!slots && (
-          <p className="mt-3 text-sm text-ink/50">Ładuję godziny…</p>
-        )}
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <p className="mt-2 text-xs text-fg-mute">Zajęty albo miniony slot nie da się kliknąć.</p>
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Godzina">
+          {!slots &&
+            Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="h-[4.75rem] animate-pulse rounded-xl border border-line bg-surface" />
+            ))}
           {(slots ?? []).map((slot) => {
             const selected = startHour === slot.startHour;
             return (
               <button
                 key={slot.startHour}
                 type="button"
+                role="radio"
+                aria-checked={selected}
                 disabled={!slot.available || pending}
                 onClick={() => setStartHour(slot.startHour)}
-                className={`rounded-xl border px-3 py-3 font-display text-lg font-semibold tracking-wide ${
+                className={`rounded-xl border px-3 py-3 font-display text-lg font-semibold tracking-wide transition-colors duration-200 ${
                   !slot.available
-                    ? "cursor-not-allowed border-line bg-sand/60 text-ink/35 line-through"
+                    ? "cursor-not-allowed border-line bg-bg text-fg-mute/40 line-through"
                     : selected
-                      ? "border-rust bg-rust text-white"
-                      : "border-line bg-white hover:border-rust"
+                      ? "border-accent bg-accent text-bg"
+                      : "border-line bg-surface hover:border-accent"
                 }`}
               >
                 {formatHour(slot.startHour)}
                 {!slot.available && (
-                  <span className="mt-1 block text-[10px] font-sans font-medium tracking-wide no-underline uppercase">
+                  <span className="mt-1 block font-mono text-[0.55rem] font-medium tracking-widest no-underline uppercase">
                     {slot.reason === "taken" ? "zajęte" : "minęło"}
                   </span>
                 )}
@@ -216,39 +212,17 @@ export function BookingForm({
             );
           })}
         </div>
-      </section>
+      </fieldset>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      {/* 4 — details */}
+      <fieldset className="grid gap-4 sm:grid-cols-2">
         <StepHeading step={4} title="Twoje dane" className="sm:col-span-2" />
-        <label className="block">
-          <span className="text-sm font-medium">Imię</span>
-          <input
-            required
-            name="customerName"
-            autoComplete="name"
-            value={customerName}
-            onChange={(event) => setCustomerName(event.target.value)}
-            className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-3 outline-none ring-rust/30 focus:ring-2"
-            placeholder="Jan Kowalski"
-          />
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium">Telefon</span>
-          <input
-            required
-            name="customerPhone"
-            autoComplete="tel"
-            inputMode="tel"
-            value={customerPhone}
-            onChange={(event) => setCustomerPhone(event.target.value)}
-            className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-3 outline-none ring-rust/30 focus:ring-2"
-            placeholder="500 123 456"
-          />
-        </label>
-      </section>
+        <Field label="Imię" name="customerName" autoComplete="name" placeholder="Jan Kowalski" value={customerName} onChange={setCustomerName} />
+        <Field label="Telefon" name="customerPhone" autoComplete="tel" inputMode="tel" placeholder="500 123 456" value={customerPhone} onChange={setCustomerPhone} />
+      </fieldset>
 
       {formError && (
-        <p className="rounded-xl border border-rust/30 bg-rust/10 px-4 py-3 text-sm text-rust-dark">
+        <p className="rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-accent-bright" role="alert">
           {formError}
         </p>
       )}
@@ -256,9 +230,11 @@ export function BookingForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-rust px-6 py-4 font-display text-xl font-semibold tracking-[0.14em] text-white uppercase hover:bg-rust-dark disabled:opacity-60 sm:w-auto"
+        data-cursor="hot"
+        className="group flex w-full items-center justify-center gap-3 rounded-full bg-accent px-8 py-4 font-display text-lg font-semibold tracking-[0.16em] text-bg uppercase transition-colors hover:bg-accent-bright disabled:opacity-60"
       >
         {pending ? "Zapisuję…" : "Rezerwuję termin"}
+        {!pending && <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>}
       </button>
     </form>
   );
@@ -267,18 +243,55 @@ export function BookingForm({
 function StepHeading({
   step,
   title,
+  hint,
   className = "",
 }: {
   step: number;
   title: string;
+  hint?: string;
   className?: string;
 }) {
   return (
-    <h2 className={`flex items-center gap-3 font-display text-2xl font-semibold tracking-wide uppercase ${className}`}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-steel text-sm text-paper">
-        {step}
-      </span>
-      {title}
-    </h2>
+    <div className={`flex items-center justify-between gap-3 ${className}`}>
+      <h3 className="flex items-center gap-3 font-display text-xl font-semibold tracking-wide uppercase">
+        <span className="font-mono text-sm text-accent">{String(step).padStart(2, "0")}</span>
+        {title}
+      </h3>
+      {hint && <span className="font-mono text-[0.65rem] tracking-widest text-fg-mute uppercase">{hint}</span>}
+    </div>
+  );
+}
+
+function Field({
+  label,
+  name,
+  value,
+  onChange,
+  autoComplete,
+  inputMode,
+  placeholder,
+}: {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (v: string) => void;
+  autoComplete?: string;
+  inputMode?: "tel";
+  placeholder?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="font-mono text-[0.65rem] tracking-[0.2em] text-fg-mute uppercase">{label}</span>
+      <input
+        required
+        name={name}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-fg outline-none transition-colors placeholder:text-fg-mute/50 focus:border-accent"
+      />
+    </label>
   );
 }

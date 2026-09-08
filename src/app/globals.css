@@ -1,101 +1,271 @@
 @import "tailwindcss";
 
+/*
+  Slot Warsztat — "dark kinetic" design system.
+  Near-black ground, warm off-white ink, one electric accent.
+  Everything is defined on :root so it works regardless of the OS theme;
+  this site deliberately commits to a single dark look.
+*/
 :root {
-  --paper: #f2eadc;
-  --ink: #1b1713;
-  --steel: #243035;
-  --rust: #c24a16;
-  --rust-dark: #9a370f;
-  --sand: #e6d9c3;
-  --line: #d4c6ad;
+  --bg: #0a0a0b;
+  --bg-raise: #121013;
+  --surface: #16141a;
+  --surface-2: #1d1a22;
+  --fg: #f3eee3;
+  --fg-dim: #b8b2a6;
+  --fg-mute: #827d72;
+  --line: rgba(243, 238, 227, 0.1);
+  --line-strong: rgba(243, 238, 227, 0.22);
+
+  --accent: #ff5a1f;
+  --accent-bright: #ff7a3c;
+  --accent-deep: #c6390d;
+  --accent-glow: rgba(255, 90, 31, 0.35);
+
+  --ok: #6ee7a8;
+  --info: #7cc4ff;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  --shell: min(92rem, 100% - 3rem);
+
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-steel: var(--steel);
-  --color-rust: var(--rust);
-  --color-rust-dark: var(--rust-dark);
-  --color-sand: var(--sand);
+  --color-bg: var(--bg);
+  --color-bg-raise: var(--bg-raise);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-fg-dim: var(--fg-dim);
+  --color-fg-mute: var(--fg-mute);
   --color-line: var(--line);
-  --font-sans: var(--font-source);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-deep: var(--accent-deep);
+  --color-ok: var(--ok);
+  --color-info: var(--info);
+
+  --font-sans: var(--font-manrope);
   --font-display: var(--font-barlow);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  min-width: 0;
 }
 
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg);
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  background:
-    radial-gradient(circle at top left, rgba(194, 74, 22, 0.08), transparent 32%),
-    linear-gradient(180deg, #f7f1e6 0%, var(--paper) 40%, #e9dfcc 100%);
-  color: var(--ink);
-  font-family: var(--font-source), "Segoe UI", sans-serif;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-manrope), "Segoe UI", system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv05";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 ::selection {
-  background: var(--rust);
-  color: white;
+  background: var(--accent);
+  color: #0a0a0b;
 }
 
-/* Scroll-reveal: JS toggles data-revealed once the element enters the viewport. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-barlow), var(--font-manrope), sans-serif;
+  text-wrap: balance;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- Focus ---- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---- Film grain overlay (fixed, above everything, non-interactive) ---- */
+.grain-layer {
+  position: fixed;
+  inset: -200%;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.6s steps(1) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-6%, 4%); }
+  40% { transform: translate(4%, -6%); }
+  60% { transform: translate(-4%, -4%); }
+  80% { transform: translate(6%, 6%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---- Scroll reveal primitive ---- */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: var(--reveal-delay, 0ms);
+  transform: translateY(24px);
+  will-change: opacity, transform;
 }
-
-[data-reveal="revealed"] {
-  opacity: 1;
-  transform: translateY(0);
+[data-reveal="in"] {
+  animation: reveal-rise 0.9s var(--ease-out-expo) var(--reveal-delay, 0ms) both;
 }
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
+@keyframes reveal-rise {
   to {
-    transform: translateX(-50%);
+    opacity: 1;
+    transform: none;
   }
 }
 
-.animate-marquee {
-  animation: marquee 32s linear infinite;
+/* ---- Word reveal (TextReveal) ---- */
+.tr-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
 }
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0);
+.tr-word {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+}
+[data-tr="in"] .tr-word {
+  animation: tr-rise 0.85s var(--ease-out-expo) var(--tr-delay, 0ms) both;
+}
+@keyframes tr-rise {
+  to {
+    opacity: 1;
+    transform: none;
   }
-  50% {
-    transform: translateY(-10px);
+}
+
+/* ---- Marquee ---- */
+@keyframes marquee-x {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track {
+  animation: marquee-x var(--marquee-dur, 34s) linear infinite;
+}
+.marquee-track[data-dir="reverse"] {
+  animation-direction: reverse;
+}
+.group\/mq:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---- Slow float ---- */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+/* ---- Accent link underline sweep ---- */
+.link-sweep {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.4s var(--ease-out-expo);
+}
+.link-sweep:hover {
+  background-size: 100% 1px;
+}
+
+/* ---- Custom cursor ---- */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  pointer-events: none;
+  border-radius: 9999px;
+  mix-blend-mode: difference;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  transform: translate3d(-50%, -50%, 0);
+}
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition: width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo), background 0.25s;
+}
+.cursor-ring[data-hot="true"] {
+  width: 58px;
+  height: 58px;
+  background: rgba(255, 255, 255, 0.12);
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
   }
 }
 
-.animate-float-slow {
-  animation: float-slow 6s ease-in-out infinite;
+/* ---- Utilities ---- */
+.shell {
+  width: var(--shell);
+  margin-inline: auto;
 }
-
-.bg-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.text-balance {
+  text-wrap: balance;
+}
+.hairline {
+  border-color: var(--line);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
-
-  .animate-marquee,
-  .animate-float-slow {
-    animation: none;
+  [data-reveal],
+  .tr-word {
+    opacity: 1 !important;
+    transform: none !important;
   }
-
-  html {
-    scroll-behavior: auto;
+  .grain-layer {
+    display: none;
   }
 }

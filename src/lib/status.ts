@@ -8,8 +8,8 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
 };
 
 export const STATUS_CLASS: Record<BookingStatus, string> = {
-  NEW: "bg-rust/15 text-rust ring-rust/30",
-  CONFIRMED: "bg-sky-900/10 text-sky-900 ring-sky-900/20",
-  DONE: "bg-emerald-800/10 text-emerald-800 ring-emerald-800/20",
-  CANCELLED: "bg-stone-400/20 text-stone-500 ring-stone-400/30",
+  NEW: "bg-accent/15 text-accent-bright ring-accent/30",
+  CONFIRMED: "bg-info/15 text-info ring-info/30",
+  DONE: "bg-ok/15 text-ok ring-ok/30",
+  CANCELLED: "bg-fg/5 text-fg-mute ring-fg/10",
 };

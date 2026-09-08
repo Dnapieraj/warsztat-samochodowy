@@ -1,5 +1,7 @@
 # Slot Warsztat
 
+[![CI](https://github.com/Dnapieraj/warsztat-samochodowy/actions/workflows/ci.yml/badge.svg)](https://github.com/Dnapieraj/warsztat-samochodowy/actions/workflows/ci.yml)
+
 **Demo na żywo:** [warsztat-samochodowy.vercel.app](https://warsztat-samochodowy.vercel.app)
 
 Rezerwacja terminów dla jednostanowiskowego warsztatu samochodowego. Klient wybiera
@@ -143,6 +145,8 @@ wystarczą te same cztery zmienne i `npm run db:deploy` przed startem.
 | `npm run dev` | serwer deweloperski (Turbopack) |
 | `npm run build` / `npm start` | build produkcyjny i start |
 | `npm run lint` | ESLint |
+| `npm test` | testy jednostkowe (Vitest) |
+| `npm run test:watch` | testy w trybie watch |
 | `npm run db:up` | lokalny Postgres Prismy (bez Dockera) |
 | `npm run db:deploy` | `prisma migrate deploy` |
 | `npm run db:migrate` | `prisma migrate dev` (interaktywne, w trakcie developmentu) |
@@ -150,6 +154,23 @@ wystarczą te same cztery zmienne i `npm run db:deploy` przed startem.
 | `npm run db:reset` | drop + migrate + seed (**niszczące**) |
 
 ---
+
+## Testy i CI
+
+Testowana jest logika, która decyduje o poprawności rezerwacji — czysta, bez
+bazy i bez UI:
+
+- `src/lib/slots.ts` — siatka godzin, „wolne / zajęte / minione", ostatni slot 15:00
+- `src/lib/dates.ts` — obliczenia dat w Europe/Warsaw (przełom dnia, rok przestępny)
+- `src/lib/validations.ts` — schematy Zod i normalizacja numeru telefonu
+
+```bash
+npm test          # 37 asercji, ~0.5 s
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) na każdy
+push i PR do `master` uruchamia: **lint → type-check → testy → build**. Bez
+zielonego CI nie wpuszczam zmian na `master`.
 
 ## Struktura
 

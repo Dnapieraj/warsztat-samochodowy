@@ -11,6 +11,11 @@ services:
       - "5432:5432"
     volumes:
       - slot_warsztat_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slot -d slot_warsztat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   slot_warsztat_pg:

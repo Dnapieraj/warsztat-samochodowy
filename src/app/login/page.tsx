@@ -7,11 +7,21 @@ export const metadata: Metadata = {
   title: "Logowanie mechanika",
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
   const session = await auth();
   if (session?.user) {
     redirect("/panel");
   }
+
+  const { callbackUrl } = await searchParams;
+  const safeCallbackUrl =
+    callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+      ? callbackUrl
+      : "/panel";
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
@@ -22,7 +32,7 @@ export default async function LoginPage() {
       <p className="mt-3 mb-8 text-ink/70">
         Konto demo: <span className="font-medium text-ink">mechanik@slot.dev</span> / haslo123
       </p>
-      <LoginForm />
+      <LoginForm callbackUrl={safeCallbackUrl} />
     </div>
   );
 }

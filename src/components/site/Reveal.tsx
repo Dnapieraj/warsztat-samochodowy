@@ -16,7 +16,7 @@ type RevealProps = {
  * stays revealed, and is a no-op under prefers-reduced-motion (handled in CSS).
  */
 export function Reveal({ children, className, delay = 0, as = "div" }: RevealProps) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement | null>(null);
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -43,7 +43,9 @@ export function Reveal({ children, className, delay = 0, as = "div" }: RevealPro
 
   return (
     <Component
-      ref={ref as never}
+      ref={(node: HTMLElement | null) => {
+        ref.current = node;
+      }}
       data-reveal={revealed ? "revealed" : undefined}
       style={{ "--reveal-delay": `${delay}ms` } as React.CSSProperties}
       className={className}

@@ -14,8 +14,17 @@ async function requireMechanic() {
   return session.user;
 }
 
+const MANUAL_STATUSES: BookingStatus[] = [
+  BookingStatus.CONFIRMED,
+  BookingStatus.DONE,
+  BookingStatus.CANCELLED,
+];
+
 export async function updateStatusAction(bookingId: string, status: BookingStatus) {
   try {
+    if (typeof bookingId !== "string" || !MANUAL_STATUSES.includes(status)) {
+      return { ok: false as const, error: "Nieprawidłowe żądanie." };
+    }
     const user = await requireMechanic();
     await changeBookingStatus({
       workshopId: user.workshopId,

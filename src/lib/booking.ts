@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { BookingStatus, Prisma } from "@prisma/client";
 import { dateKeyToUtcDate, todayDateKey } from "@/lib/dates";
 import { BookingError, SlotTakenError } from "@/lib/errors";
@@ -9,7 +10,8 @@ import {
   type PublicBookingInput,
 } from "@/lib/validations";
 
-export async function getWorkshop() {
+/** Deduped per request: Header, page body and slot lookup all share one query. */
+export const getWorkshop = cache(async () => {
   const workshop = await prisma.workshop.findFirst({
     include: {
       services: { orderBy: { sortOrder: "asc" } },
@@ -23,14 +25,12 @@ export async function getWorkshop() {
   }
 
   return workshop;
-}
+});
 
 export async function getDaySlots(workshopId: string, dateKey: string) {
-  const workshop = await prisma.workshop.findUnique({
-    where: { id: workshopId },
-  });
+  const workshop = await getWorkshop();
 
-  if (!workshop) {
+  if (workshop.id !== workshopId) {
     throw new BookingError("Nie znaleziono warsztatu.");
   }
 
@@ -150,6 +150,14 @@ export async function changeBookingStatus(input: {
 
   if (input.status === BookingStatus.CANCELLED) {
     return cancelBooking(input);
+  }
+
+  if (booking.status === BookingStatus.DONE) {
+    throw new BookingError("Zrobioną rezerwację można już tylko odwołać.");
+  }
+
+  if (booking.status === input.status) {
+    return booking;
   }
 
   return prisma.booking.update({

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createBookingAction, fetchSlotsAction, type SlotDto } from "@/app/actions/booking";
+import { useRovingRadio } from "@/components/booking/useRovingRadio";
 import { addDaysToDateKey, formatHour, todayDateKey } from "@/lib/dates";
 
 type ServiceOption = {
@@ -60,6 +61,29 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
   const noteRequired = /inn[ey]|opisz|diagnost|uster/i.test(selectedService?.name ?? "");
   const noteTrimmed = note.trim();
 
+  function pickDay(day: string) {
+    setDateKey(day);
+    setStartHour(null);
+  }
+
+  const serviceRadio = useRovingRadio({
+    values: services.map((s) => s.id),
+    selected: serviceId || null,
+    onSelect: setServiceId,
+  });
+  const dayRadio = useRovingRadio({
+    values: days,
+    selected: dateKey,
+    onSelect: pickDay,
+  });
+  const hourRadio = useRovingRadio<number>({
+    values: (slots ?? []).map((s) => s.startHour),
+    selected: startHour,
+    onSelect: setStartHour,
+    isDisabled: (h) =>
+      pending || !(slots ?? []).find((s) => s.startHour === h)?.available,
+  });
+
   useEffect(() => {
     if (slotCache[dateKey]) return;
     let cancelled = false;
@@ -116,15 +140,18 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
           title="Usługa"
           hint={selectedService ? `${selectedService.durationMin} min na stanowisku` : undefined}
         />
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Usługa">
+        <div
+          {...serviceRadio.groupProps}
+          aria-label="Usługa"
+          className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {services.map((service) => {
             const selected = service.id === serviceId;
             return (
               <button
                 key={service.id}
                 type="button"
-                role="radio"
-                aria-checked={selected}
+                {...serviceRadio.getRadioProps(service.id)}
                 onClick={() => setServiceId(service.id)}
                 className={`flex flex-col rounded-2xl border p-4 text-left transition-colors duration-300 ${
                   selected
@@ -151,10 +178,10 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
       <fieldset>
         <StepHeading step={2} title="Dzień" />
         <div
-          className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          role="radiogroup"
+          {...dayRadio.groupProps}
           aria-label="Dzień"
           data-lenis-prevent
+          className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {days.map((day) => {
             const selected = day === dateKey;
@@ -163,12 +190,8 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
               <button
                 key={day}
                 type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => {
-                  setDateKey(day);
-                  setStartHour(null);
-                }}
+                {...dayRadio.getRadioProps(day)}
+                onClick={() => pickDay(day)}
                 className={`flex w-14 shrink-0 snap-start flex-col items-center gap-0.5 rounded-xl border py-2.5 transition-colors duration-300 ${
                   selected
                     ? "border-accent bg-accent text-bg"
@@ -198,7 +221,11 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
           hint={slots ? `${freeCount} wolnych` : "ładuję…"}
         />
         <p className="mt-2 text-xs text-fg-mute">Zajęty albo miniony slot nie da się kliknąć.</p>
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Godzina">
+        <div
+          {...hourRadio.groupProps}
+          aria-label="Godzina"
+          className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4"
+        >
           {!slots &&
             Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="h-[4.75rem] animate-pulse rounded-xl border border-line bg-surface" />
@@ -209,8 +236,7 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
               <button
                 key={slot.startHour}
                 type="button"
-                role="radio"
-                aria-checked={selected}
+                {...hourRadio.getRadioProps(slot.startHour)}
                 disabled={!slot.available || pending}
                 onClick={() => setStartHour(slot.startHour)}
                 className={`rounded-xl border px-3 py-3 font-display text-lg font-semibold tracking-wide transition-colors duration-200 ${

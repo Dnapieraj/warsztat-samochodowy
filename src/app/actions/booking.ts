@@ -22,7 +22,7 @@ export async function fetchSlotsAction(dateKey: string): Promise<SlotDto[]> {
 export async function createBookingAction(input: PublicBookingInput) {
   try {
     const booking = await createPublicBooking(input);
-    return { ok: true as const, bookingId: booking.id };
+    return { ok: true as const, token: booking.publicToken };
   } catch (error) {
     if (error instanceof BookingError) {
       return { ok: false as const, error: error.message };

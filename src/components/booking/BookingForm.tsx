@@ -115,7 +115,7 @@ export function BookingForm({
         return;
       }
 
-      router.push(`/rezerwacja/potwierdzenie/${result.bookingId}`);
+      router.push(`/rezerwacja/potwierdzenie/${result.token}`);
     });
   }
 

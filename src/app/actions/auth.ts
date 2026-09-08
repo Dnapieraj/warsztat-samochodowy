@@ -4,6 +4,13 @@ import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { loginSchema } from "@/lib/validations";
 
+/** Only allow same-origin relative paths as a post-login redirect target. */
+function safeCallbackUrl(raw: FormDataEntryValue | null): string {
+  if (typeof raw !== "string") return "/panel";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/panel";
+  return raw;
+}
+
 export async function loginAction(_prev: { error?: string } | undefined, formData: FormData) {
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
@@ -18,7 +25,7 @@ export async function loginAction(_prev: { error?: string } | undefined, formDat
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirectTo: "/panel",
+      redirectTo: safeCallbackUrl(formData.get("callbackUrl")),
     });
   } catch (error) {
     if (error instanceof AuthError) {

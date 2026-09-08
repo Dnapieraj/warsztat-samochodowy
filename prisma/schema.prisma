@@ -57,6 +57,8 @@ model User {
 /// Public booking. Cancelled rows stay for the mechanic board.
 model Booking {
   id            String        @id @default(cuid())
+  /// Unguessable handle for the public confirmation URL, so the booking id never leaks customer data.
+  publicToken   String        @unique @default(cuid())
   workshopId    String
   workshop      Workshop      @relation(fields: [workshopId], references: [id], onDelete: Cascade)
   serviceId     String

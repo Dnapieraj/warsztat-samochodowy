@@ -7,16 +7,17 @@ function dateOnly(isoDate: string): Date {
   return new Date(`${isoDate}T00:00:00.000Z`);
 }
 
+/** YYYY-MM-DD for "today + offset" as seen in Europe/Warsaw. */
 function warsawDateOffset(daysFromToday: number): string {
-  const now = new Date();
-  const warsaw = new Date(
-    now.toLocaleString("en-US", { timeZone: "Europe/Warsaw" }),
-  );
-  warsaw.setDate(warsaw.getDate() + daysFromToday);
-  const year = warsaw.getFullYear();
-  const month = String(warsaw.getMonth() + 1).padStart(2, "0");
-  const day = String(warsaw.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Warsaw",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const base = new Date(`${parts}T00:00:00.000Z`);
+  base.setUTCDate(base.getUTCDate() + daysFromToday);
+  return base.toISOString().slice(0, 10);
 }
 
 async function main() {

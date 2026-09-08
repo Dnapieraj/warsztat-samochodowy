@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
@@ -8,16 +9,22 @@ import { STATUS_CLASS, STATUS_LABEL } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
+/** One query shared by generateMetadata and the page render. Looked up by the
+ *  unguessable publicToken, never by the primary key. */
+const getBooking = cache((token: string) =>
+  prisma.booking.findUnique({
+    where: { publicToken: token },
+    include: { service: true, workshop: true },
+  }),
+);
+
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ token: string }>;
 }) {
-  const { id } = await params;
-  const booking = await prisma.booking.findUnique({
-    where: { id },
-    select: { startHour: true },
-  });
+  const { token } = await params;
+  const booking = await getBooking(token);
   return {
     title: booking ? `Potwierdzenie · ${formatHour(booking.startHour)}` : "Potwierdzenie",
   };
@@ -26,13 +33,10 @@ export async function generateMetadata({
 export default async function ConfirmationPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ token: string }>;
 }) {
-  const { id } = await params;
-  const booking = await prisma.booking.findUnique({
-    where: { id },
-    include: { service: true, workshop: true },
-  });
+  const { token } = await params;
+  const booking = await getBooking(token);
 
   if (!booking) notFound();
 
@@ -67,7 +71,7 @@ export default async function ConfirmationPage({
           <Row label="Warsztat" value={booking.workshop.name} />
           <Row label="Imię" value={booking.customerName} />
           <Row label="Telefon" value={booking.customerPhone} />
-          <Row label="Numer" value={booking.id} />
+          <Row label="Numer" value={booking.publicToken.slice(0, 8).toUpperCase()} />
         </dl>
       </article>
 

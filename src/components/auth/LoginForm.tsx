@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import { loginAction } from "@/app/actions/auth";
 
-export function LoginForm() {
+export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
   const [state, formAction, pending] = useActionState(loginAction, undefined);
 
   return (
     <form action={formAction} className="space-y-4">
+      <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/panel"} />
       <label className="block">
         <span className="text-sm font-medium">Email</span>
         <input

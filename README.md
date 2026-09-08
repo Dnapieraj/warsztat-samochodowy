@@ -163,9 +163,10 @@ bazy i bez UI:
 - `src/lib/slots.ts` — siatka godzin, „wolne / zajęte / minione", ostatni slot 15:00
 - `src/lib/dates.ts` — obliczenia dat w Europe/Warsaw (przełom dnia, rok przestępny)
 - `src/lib/validations.ts` — schematy Zod i normalizacja numeru telefonu
+- `src/components/booking/useRovingRadio.ts` — nawigacja strzałkami po grupach wyboru (WAI-ARIA)
 
 ```bash
-npm test          # 37 asercji, ~0.5 s
+npm test          # 43 asercje, ~0.5 s
 ```
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) na każdy

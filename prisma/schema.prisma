@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  DONE
+  CANCELLED
+}
+
+enum UserRole {
+  MECHANIC
+}
+
+model Workshop {
+  id          String     @id @default(cuid())
+  name        String
+  timezone    String     @default("Europe/Warsaw")
+  openHour    Int        @default(8)
+  closeHour   Int        @default(16)
+  slotMinutes Int        @default(60)
+  services    Service[]
+  bookings    Booking[]
+  slotLocks   SlotLock[]
+  users       User[]
+}
+
+model Service {
+  id          String    @id @default(cuid())
+  workshopId  String
+  workshop    Workshop  @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  durationMin Int       @default(60)
+  sortOrder   Int       @default(0)
+  bookings    Booking[]
+
+  @@index([workshopId])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  workshopId   String
+  workshop     Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(MECHANIC)
+}
+
+/// Public booking. Cancelled rows stay for the mechanic board.
+model Booking {
+  id            String        @id @default(cuid())
+  workshopId    String
+  workshop      Workshop      @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  serviceId     String
+  service       Service       @relation(fields: [serviceId], references: [id])
+  customerName  String
+  customerPhone String
+  date          DateTime      @db.Date
+  startHour     Int
+  status        BookingStatus @default(NEW)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  slotLock      SlotLock?
+
+  @@index([workshopId, date])
+}
+
+/// Occupies one hour at one workshop. Deleted on cancel so the hour can be booked again.
+/// The composite primary key is the race-condition lock: a second insert for the same slot fails.
+model SlotLock {
+  workshopId String
+  date       DateTime @db.Date
+  startHour  Int
+  bookingId  String   @unique
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@id([workshopId, date, startHour])
+}

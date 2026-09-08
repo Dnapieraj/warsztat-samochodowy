@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: slot-warsztat-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: slot
+      POSTGRES_PASSWORD: slot
+      POSTGRES_DB: slot_warsztat
+    ports:
+      - "5432:5432"
+    volumes:
+      - slot_warsztat_pg:/var/lib/postgresql/data
+
+volumes:
+  slot_warsztat_pg:

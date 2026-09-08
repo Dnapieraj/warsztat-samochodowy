@@ -28,7 +28,6 @@ export function ContactSection() {
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                data-cursor="hot"
                 className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-bg px-6 py-5 transition-colors hover:border-line-strong hover:bg-surface"
               >
                 <span className="flex items-center gap-4">
@@ -58,11 +57,10 @@ export function ContactSection() {
           </Reveal>
 
           <Reveal delay={280}>
-            <Magnetic strength={0.2}>
+            <Magnetic strength={0.2} className="max-sm:w-full">
               <Link
                 href="#rezerwacja"
-                data-cursor="hot"
-                className="mt-2 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-4 font-display text-sm font-semibold tracking-[0.16em] text-bg uppercase transition-colors hover:bg-accent-bright"
+                className="mt-2 inline-flex w-full items-center justify-center gap-3 rounded-full bg-accent px-7 py-4 font-display text-sm font-semibold tracking-[0.16em] text-bg uppercase transition-colors hover:bg-accent-bright sm:w-auto sm:justify-start"
               >
                 Zarezerwuj termin online →
               </Link>

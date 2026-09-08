@@ -59,7 +59,6 @@ export function WhyUs() {
         {FEATURES.map(({ icon: Icon, title, description }, index) => (
           <Reveal key={title} delay={index * 90}>
             <div
-              data-cursor="hot"
               className="group h-full rounded-3xl border border-line bg-bg p-8 transition-colors duration-500 hover:border-line-strong hover:bg-surface"
             >
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-line-strong text-accent transition-colors duration-500 group-hover:bg-accent group-hover:text-bg">

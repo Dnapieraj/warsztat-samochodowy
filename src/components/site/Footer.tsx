@@ -18,7 +18,7 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-bg">
       <div className="border-b border-line">
-        <div className="shell flex flex-col items-start gap-8 py-20 sm:py-28">
+        <div className="shell flex flex-col items-center gap-8 py-20 text-center sm:items-start sm:py-28 sm:text-left">
           <p className="font-mono text-xs tracking-[0.28em] text-fg-mute uppercase">
             Wolny slot czeka
           </p>
@@ -30,7 +30,6 @@ export function Footer() {
           <Magnetic strength={0.2}>
             <Link
               href="/#rezerwacja"
-              data-cursor="hot"
               className="group inline-flex items-center gap-3 rounded-full bg-accent px-8 py-4 font-display text-base font-semibold tracking-[0.16em] text-bg uppercase transition-colors hover:bg-accent-bright"
             >
               Zarezerwuj termin

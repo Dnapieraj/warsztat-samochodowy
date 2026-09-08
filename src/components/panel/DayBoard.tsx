@@ -153,7 +153,6 @@ function ActionButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      data-cursor="hot"
       className={`rounded-full border px-3 py-1.5 font-mono text-[0.65rem] tracking-widest uppercase transition-colors disabled:opacity-50 ${toneClass}`}
     >
       {children}

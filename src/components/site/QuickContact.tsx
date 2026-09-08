@@ -24,7 +24,6 @@ export function QuickContact() {
       <a
         href="tel:+48500000000"
         aria-label="Zadzwoń: +48 500 000 000"
-        data-cursor="hot"
         className="group flex items-center gap-0 overflow-hidden rounded-full border border-line-strong bg-surface text-fg transition-all hover:gap-2 hover:pr-4"
       >
         <span className="flex h-12 w-12 shrink-0 items-center justify-center">
@@ -37,7 +36,6 @@ export function QuickContact() {
       <Link
         href="/#rezerwacja"
         aria-label="Zarezerwuj termin"
-        data-cursor="hot"
         className="group flex items-center gap-0 overflow-hidden rounded-full bg-accent text-bg transition-all hover:gap-2 hover:pr-4"
       >
         <span className="flex h-12 w-12 shrink-0 items-center justify-center">

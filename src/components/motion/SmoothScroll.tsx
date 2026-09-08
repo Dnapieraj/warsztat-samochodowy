@@ -1,28 +1,28 @@
 "use client";
 
 import { ReactLenis } from "lenis/react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 /**
- * Site-wide inertial scrolling. Honours prefers-reduced-motion by handing
- * Lenis a near-instant lerp so the page still scrolls natively for those users.
+ * Inertial scrolling on pointer devices only. Phones and reduced-motion users
+ * get plain native scroll — it's smoother there and skips the rAF loop.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const reduced =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [smooth, setSmooth] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setSmooth(!coarse && !reduced);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  if (!smooth) return <>{children}</>;
 
   return (
-    <ReactLenis
-      root
-      options={{
-        lerp: reduced ? 1 : 0.09,
-        duration: 1.1,
-        smoothWheel: !reduced,
-        wheelMultiplier: 1,
-        touchMultiplier: 1.6,
-      }}
-    >
+    <ReactLenis root options={{ lerp: 0.09, duration: 1.1, smoothWheel: true }}>
       {children}
     </ReactLenis>
   );

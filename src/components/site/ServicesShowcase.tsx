@@ -20,7 +20,7 @@ export function ServicesShowcase({ services }: { services: ServiceItem[] }) {
           title="Co zarezerwujesz online"
           description="Najczęściej umawiane prace — z konkretną godziną na stanowisku. Większe naprawy wyceniamy po oględzinach; umów wtedy przegląd albo diagnostykę."
         />
-        <Reveal delay={150}>
+        <Reveal delay={150} className="text-center sm:text-left">
           <Link
             href="#rezerwacja"
             className="link-sweep inline-flex shrink-0 items-center gap-2 font-display text-sm font-semibold tracking-[0.16em] text-accent uppercase"
@@ -36,7 +36,6 @@ export function ServicesShowcase({ services }: { services: ServiceItem[] }) {
           return (
             <Reveal as="li" key={service.id} delay={index * 70}>
               <div
-                data-cursor="hot"
                 className="group relative flex h-full flex-col justify-between gap-10 bg-bg p-7 transition-colors duration-500 hover:bg-surface"
               >
                 <div className="flex items-start justify-between">
@@ -69,7 +68,6 @@ export function ServicesShowcase({ services }: { services: ServiceItem[] }) {
         <Reveal as="li" className="sm:col-span-2 lg:col-span-2" delay={services.length * 70}>
           <Link
             href="#rezerwacja"
-            data-cursor="hot"
             className="group flex h-full flex-col justify-between gap-10 bg-accent p-7 text-bg transition-colors duration-500 hover:bg-accent-bright"
           >
             <div className="flex items-start justify-between">

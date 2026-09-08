@@ -41,7 +41,7 @@ export function Hero() {
       <div className="shell relative flex flex-1 flex-col justify-center pt-32 pb-16">
         <div className="flex items-center gap-3 font-mono text-xs tracking-[0.24em] text-fg-mute uppercase">
           <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-          Warszawa · rezerwacja online
+          Warsztat samochodowy · rezerwacja online
         </div>
 
         <h1 className="mt-8 font-display text-[clamp(3rem,10vw,8.5rem)] leading-[0.88] font-semibold tracking-[-0.015em] uppercase">

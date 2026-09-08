@@ -22,8 +22,8 @@ export function QuickContact() {
       }`}
     >
       <a
-        href="tel:+48225550123"
-        aria-label="Zadzwoń: +48 22 555 01 23"
+        href="tel:+48500000000"
+        aria-label="Zadzwoń: +48 500 000 000"
         data-cursor="hot"
         className="group flex items-center gap-0 overflow-hidden rounded-full border border-line-strong bg-surface text-fg transition-all hover:gap-2 hover:pr-4"
       >
@@ -31,7 +31,7 @@ export function QuickContact() {
           <Phone className="h-5 w-5" strokeWidth={1.75} aria-hidden />
         </span>
         <span className="max-w-0 overflow-hidden text-sm font-medium whitespace-nowrap opacity-0 transition-all group-hover:max-w-[9rem] group-hover:opacity-100">
-          +48 22 555 01 23
+          +48 500 000 000
         </span>
       </a>
       <Link

@@ -8,10 +8,10 @@ const ROWS = [
   {
     icon: MapPin,
     label: "Adres",
-    value: "ul. Garażowa 8, 00-000 Warszawa",
-    href: "https://www.google.com/maps/search/?api=1&query=ul.+Gara%C5%BCowa+8+Warszawa",
+    value: "ul. Warsztatowa 12",
+    href: "https://www.google.com/maps",
   },
-  { icon: Phone, label: "Telefon", value: "+48 22 555 01 23", href: "tel:+48225550123" },
+  { icon: Phone, label: "Telefon", value: "+48 500 000 000", href: "tel:+48500000000" },
   { icon: Mail, label: "E-mail", value: "kontakt@slotwarsztat.pl", href: "mailto:kontakt@slotwarsztat.pl" },
 ];
 

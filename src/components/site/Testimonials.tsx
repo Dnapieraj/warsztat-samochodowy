@@ -16,16 +16,16 @@ const REVIEWS = [
   },
   {
     name: "Tomek R.",
-    car: "Przegląd",
+    car: "Diagnostyka",
     quote:
-      "Prosty formularz, konkretna godzina, potwierdzenie z numerem rezerwacji. Dokładnie tego mi brakowało w innych warsztatach.",
+      "Opisałem objawy w formularzu, mechanik wiedział czego szukać zanim podjechałem. Konkretna godzina i wycena przed robotą.",
   },
 ];
 
 export function Testimonials() {
   return (
     <Section id="opinie" className="border-t border-line bg-bg-raise">
-      <SectionHeading eyebrow="Opinie klientów" title="Zaufali nam kierowcy z Warszawy" />
+      <SectionHeading eyebrow="Opinie" title="Co mówią kierowcy" />
 
       <div className="mt-16 grid gap-5 md:grid-cols-3">
         {REVIEWS.map((review, index) => (

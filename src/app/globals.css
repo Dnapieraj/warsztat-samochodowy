@@ -182,6 +182,24 @@ button {
 .group\/mq:hover .marquee-track {
   animation-play-state: paused;
 }
+/* Edges fade so the strip reads as a centred flow moving left, not a block
+   pinned to the viewport edges. */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+}
 
 /* ---- Slow float ---- */
 @keyframes float-y {

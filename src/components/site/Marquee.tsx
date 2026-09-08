@@ -5,12 +5,14 @@ type Props = {
   className?: string;
 };
 
-/** Seamless CSS marquee. The track is duplicated so translateX(-50%) loops cleanly. */
+/** Seamless CSS marquee. The item set is repeated so the first half is always
+ *  at least a viewport wide and translateX(-50%) loops with no visible seam. */
 export function Marquee({ items, reverse, duration = 34, className }: Props) {
-  const track = [...items, ...items];
+  const half = [...items, ...items];
+  const track = [...half, ...half];
 
   return (
-    <div className={`group/mq overflow-hidden py-4 ${className ?? ""}`}>
+    <div className={`group/mq marquee-mask overflow-hidden py-4 ${className ?? ""}`}>
       <div
         className="marquee-track flex w-max shrink-0 items-center gap-12"
         data-dir={reverse ? "reverse" : undefined}

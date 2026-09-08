@@ -42,7 +42,7 @@ export function Footer() {
 
       <div className="border-b border-line">
         <Marquee
-          items={["Slot Warsztat", "Warszawa", "08:00 — 16:00", "Pełen serwis", "Bez telefonu"]}
+          items={["Slot Warsztat", "Rezerwacja online", "08:00 — 16:00", "Pełen serwis", "Bez telefonu"]}
           duration={40}
         />
       </div>
@@ -79,10 +79,10 @@ export function Footer() {
             Kontakt
           </p>
           <ul className="mt-4 space-y-2.5 text-sm text-fg-dim">
-            <li>ul. Garażowa 8, Warszawa</li>
+            <li>ul. Warsztatowa 12</li>
             <li>
-              <a href="tel:+48225550123" className="link-sweep hover:text-fg">
-                +48 22 555 01 23
+              <a href="tel:+48500000000" className="link-sweep hover:text-fg">
+                +48 500 000 000
               </a>
             </li>
             <li>

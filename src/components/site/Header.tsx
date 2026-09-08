@@ -55,7 +55,6 @@ export async function Header() {
           <Magnetic>
             <Link
               href="/#rezerwacja"
-              data-cursor="hot"
               className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-display text-sm font-semibold tracking-[0.16em] text-bg uppercase transition-colors hover:bg-accent-bright"
             >
               Zarezerwuj

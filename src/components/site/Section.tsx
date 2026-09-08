@@ -4,7 +4,7 @@ import { TextReveal } from "@/components/motion/TextReveal";
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-3 font-mono text-xs tracking-[0.28em] text-fg-mute uppercase">
+    <p className="flex items-center justify-center gap-3 font-mono text-xs tracking-[0.28em] text-fg-mute uppercase sm:justify-start">
       <span className="h-px w-8 bg-accent" />
       {children}
     </p>
@@ -22,10 +22,17 @@ export function SectionHeading({
   description?: string;
   align?: "left" | "center";
 }) {
+  const centered = align === "center";
   return (
-    <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-3xl"}>
+    <div
+      className={
+        centered
+          ? "mx-auto max-w-2xl text-center"
+          : "mx-auto max-w-3xl text-center sm:mx-0 sm:text-left"
+      }
+    >
       <Reveal>
-        <div className={align === "center" ? "flex justify-center" : ""}>
+        <div className={centered ? "flex justify-center" : ""}>
           <Eyebrow>{eyebrow}</Eyebrow>
         </div>
       </Reveal>

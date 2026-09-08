@@ -42,7 +42,6 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
       <button
         type="submit"
         disabled={pending}
-        data-cursor="hot"
         className="w-full rounded-full bg-accent px-6 py-3.5 font-display text-base font-semibold tracking-[0.16em] text-bg uppercase transition-colors hover:bg-accent-bright disabled:opacity-60"
       >
         {pending ? "Loguję…" : "Wejdź do panelu"}

@@ -50,7 +50,6 @@ export default async function PanelPage({
         <form action={logoutAction}>
           <button
             type="submit"
-            data-cursor="hot"
             className="rounded-full border border-line-strong px-5 py-2.5 font-mono text-xs tracking-widest uppercase transition-colors hover:border-accent hover:text-accent"
           >
             Wyloguj

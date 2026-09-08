@@ -16,6 +16,7 @@ export function HeroParallax({
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     let raf = 0;
     const update = () => {
       const el = ref.current;

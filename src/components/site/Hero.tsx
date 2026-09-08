@@ -38,8 +38,8 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 -z-10 opacity-[0.13] [background-image:linear-gradient(var(--line-strong)_1px,transparent_1px),linear-gradient(90deg,var(--line-strong)_1px,transparent_1px)] [background-size:4.5rem_4.5rem] [mask-image:radial-gradient(circle_at_25%_35%,black,transparent_78%)]"
       />
 
-      <div className="shell relative flex flex-1 flex-col justify-center pt-32 pb-16">
-        <div className="flex items-center gap-3 font-mono text-xs tracking-[0.24em] text-fg-mute uppercase">
+      <div className="shell relative flex flex-1 flex-col justify-center pt-32 pb-16 text-center sm:text-left">
+        <div className="flex items-center justify-center gap-3 font-mono text-xs tracking-[0.24em] text-fg-mute uppercase sm:justify-start">
           <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
           Warsztat samochodowy · rezerwacja online
         </div>
@@ -49,19 +49,18 @@ export function Hero() {
           <TextReveal text="bez telefonu" className="block text-accent" delay={140} immediate />
         </h1>
 
-        <div className="mt-12 flex flex-col gap-10 border-t border-line pt-8 md:flex-row md:items-start md:justify-between">
+        <div className="mt-12 flex flex-col items-center gap-10 border-t border-line pt-8 sm:items-stretch md:flex-row md:items-start md:justify-between">
           <p className="max-w-md text-base leading-relaxed text-fg-dim">
             Wybierasz usługę, dzień i konkretną godzinę. Widzisz od razu, co jest
             wolne — zajęty slot po prostu nie da się kliknąć. Potwierdzenie
             dostajesz w tej samej sekundzie.
           </p>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Magnetic strength={0.22}>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Magnetic strength={0.22} className="max-sm:w-full">
               <Link
                 href="#rezerwacja"
-                data-cursor="hot"
-                className="group inline-flex items-center justify-center gap-3 rounded-full bg-accent px-7 py-4 font-display text-base font-semibold tracking-[0.14em] text-bg uppercase transition-colors hover:bg-accent-bright"
+                className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-accent px-7 py-4 font-display text-base font-semibold tracking-[0.14em] text-bg uppercase transition-colors hover:bg-accent-bright sm:w-auto"
               >
                 Zarezerwuj termin
                 <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -69,7 +68,7 @@ export function Hero() {
             </Magnetic>
             <Link
               href="#uslugi"
-              className="inline-flex items-center justify-center rounded-full border border-line-strong px-7 py-4 font-display text-base font-semibold tracking-[0.14em] uppercase transition-colors hover:border-fg hover:bg-fg hover:text-bg"
+              className="inline-flex w-full items-center justify-center rounded-full border border-line-strong px-7 py-4 font-display text-base font-semibold tracking-[0.14em] uppercase transition-colors hover:border-fg hover:bg-fg hover:text-bg sm:w-auto"
             >
               Zobacz usługi
             </Link>

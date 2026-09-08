@@ -266,7 +266,6 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
       <button
         type="submit"
         disabled={pending}
-        data-cursor="hot"
         className="group flex w-full items-center justify-center gap-3 rounded-full bg-accent px-8 py-4 font-display text-lg font-semibold tracking-[0.16em] text-bg uppercase transition-colors hover:bg-accent-bright disabled:opacity-60"
       >
         {pending ? "Zapisuję…" : "Rezerwuję termin"}

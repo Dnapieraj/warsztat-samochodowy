@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Manrope, JetBrains_Mono } from "next/font/google";
-import { Cursor } from "@/components/motion/Cursor";
+import { Barlow_Condensed, Manrope } from "next/font/google";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Footer } from "@/components/site/Footer";
@@ -18,13 +17,6 @@ const barlow = Barlow_Condensed({
   variable: "--font-barlow",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -56,13 +48,12 @@ export default function RootLayout({
   return (
     <html
       lang="pl"
-      className={`${manrope.variable} ${barlow.variable} ${mono.variable}`}
+      className={`${manrope.variable} ${barlow.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-dvh bg-bg text-fg">
         <div className="grain-layer" aria-hidden />
         <ScrollProgress />
-        <Cursor />
         <SmoothScroll>
           <div className="flex min-h-dvh flex-col">
             <Header />

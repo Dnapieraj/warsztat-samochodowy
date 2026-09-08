@@ -3,8 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Pooled connection for the app (e.g. Neon's -pooler host, PgBouncer).
+  url       = env("DATABASE_URL")
+  // Direct connection for `prisma migrate` / introspection. Falls back to
+  // DATABASE_URL locally when DIRECT_URL is unset.
+  directUrl = env("DIRECT_URL")
 }
 
 enum BookingStatus {

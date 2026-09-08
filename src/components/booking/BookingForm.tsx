@@ -133,7 +133,7 @@ export function BookingForm({ services, initialDateKey, initialSlots, openHour, 
                 <span className="font-display text-base font-semibold tracking-wide uppercase">
                   {service.name}
                 </span>
-                <span className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-fg-mute">
+                <span className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-fg-dim">
                   {service.description}
                 </span>
                 <span className="mt-3 font-mono text-[0.6rem] tracking-widest text-accent uppercase">

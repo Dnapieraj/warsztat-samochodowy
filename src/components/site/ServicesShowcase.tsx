@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { iconForService } from "@/lib/service-icons";
@@ -33,7 +34,7 @@ export function ServicesShowcase({ services }: { services: ServiceItem[] }) {
         {services.map((service, index) => {
           const Icon = iconForService(service.name);
           return (
-            <Reveal as="li" key={service.id} delay={index * 90}>
+            <Reveal as="li" key={service.id} delay={index * 70}>
               <div
                 data-cursor="hot"
                 className="group relative flex h-full flex-col justify-between gap-10 bg-bg p-7 transition-colors duration-500 hover:bg-surface"
@@ -63,6 +64,35 @@ export function ServicesShowcase({ services }: { services: ServiceItem[] }) {
             </Reveal>
           );
         })}
+
+        {/* Fills the last grid row and doubles as a soft CTA. */}
+        <Reveal as="li" className="sm:col-span-2 lg:col-span-2" delay={services.length * 70}>
+          <Link
+            href="#rezerwacja"
+            data-cursor="hot"
+            className="group flex h-full flex-col justify-between gap-10 bg-accent p-7 text-bg transition-colors duration-500 hover:bg-accent-bright"
+          >
+            <div className="flex items-start justify-between">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bg/25">
+                <ArrowUpRight className="h-5 w-5" strokeWidth={2} aria-hidden />
+              </span>
+              <span className="font-mono text-xs text-bg/60">→</span>
+            </div>
+            <div>
+              <h3 className="max-w-md font-display text-xl font-semibold tracking-wide uppercase">
+                Nie widzisz swojej naprawy?
+              </h3>
+              <p className="mt-2.5 max-w-md text-[0.8rem] leading-relaxed text-bg/75">
+                Umów przegląd albo diagnostykę, opisz usterkę w formularzu — resztę
+                ustalimy na miejscu i wycenimy przed robotą.
+              </p>
+              <p className="mt-5 flex items-center gap-2 font-mono text-[0.65rem] tracking-widest uppercase">
+                <span className="h-px w-6 bg-bg" />
+                Zarezerwuj termin
+              </p>
+            </div>
+          </Link>
+        </Reveal>
       </ul>
     </Section>
   );

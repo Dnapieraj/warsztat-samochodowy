@@ -1,103 +1,185 @@
 # Slot Warsztat
 
-Car workshop booking for a single bay. A customer picks a service, a day, and an hour (08:00–16:00, 60-minute slots) without creating an account. Taken hours are disabled. A mechanic signs in and runs the day’s board: confirm, mark done, or cancel.
+Rezerwacja terminów dla jednostanowiskowego warsztatu samochodowego. Klient wybiera
+usługę, dzień i godzinę (08:00–16:00, sloty 60-minutowe) — bez zakładania konta.
+Zajęte i minione godziny są zablokowane. Klient może też opisać własnymi słowami, co
+się dzieje z autem. Mechanik loguje się i prowadzi grafik dnia: potwierdza, oznacza
+jako zrobione, odwołuje.
 
-This is a learning / CV full-stack project. The booking rules live in application code and Postgres — not in FullCalendar, Cal.com, or any scheduling SaaS.
+Projekt full-stack do portfolio. Reguły rezerwacji żyją w kodzie aplikacji i w
+PostgreSQL — nie w FullCalendar, Cal.com ani żadnym SaaS do harmonogramów.
+
+**Demo (mechanik):** `mechanik@slot.dev` / `haslo123`
+
+---
 
 ## Stack
 
-- Next.js (App Router) + TypeScript + Tailwind CSS
-- Prisma + PostgreSQL
-- NextAuth (Auth.js) with email/password credentials
-- date-fns for Polish date labels on confirmation and the mechanic board
+| Warstwa | Technologia |
+| --- | --- |
+| Framework | Next.js 16 (App Router, React Server Components, Server Actions) |
+| Język | TypeScript (`strict`) |
+| Baza | PostgreSQL + Prisma ORM (migracje SQL) |
+| Auth | Auth.js (NextAuth v5) — credentials + JWT, `bcryptjs` |
+| Styl | Tailwind CSS v4 |
+| Ruch / UI | Lenis (smooth scroll), własny kursor, reveal typografii, `lucide-react` |
+| Walidacja | Zod (współdzielona klient ↔ serwer) |
+| Daty | `date-fns` + `Intl` w strefie Europe/Warsaw |
 
-## How a slot is locked
+Bez frontendowego frameworka do stanu — wystarczają RSC, Server Actions i lokalny
+stan Reacta.
 
-1. `src/lib/slots.ts` builds the hour grid from the workshop’s open/close hours and marks hours as free, taken, or already in the past (Europe/Warsaw).
-2. `src/lib/booking.ts` creates a `Booking` and a `SlotLock` in one transaction.
-3. `SlotLock` has a composite primary key `(workshopId, date, startHour)`. A second insert for the same hour fails (`P2002`) and the customer sees that the slot was just taken.
-4. Cancel deletes the lock and sets status to `CANCELLED`, so that hour can be booked again. Status changes other than cancel leave the lock in place.
+---
 
-Last bookable start is **15:00**, so a 60-minute job still finishes at 16:00.
+## Jak działa blokada slotu
 
-## Prerequisites
+1. [`src/lib/slots.ts`](src/lib/slots.ts) buduje siatkę godzin z godzin otwarcia
+   warsztatu i oznacza każdą jako wolną, zajętą lub minioną (Europe/Warsaw).
+2. [`src/lib/booking.ts`](src/lib/booking.ts) tworzy `Booking` i `SlotLock` w jednej
+   transakcji.
+3. `SlotLock` ma **złożony klucz główny** `(workshopId, date, startHour)`. Druga
+   próba wstawienia tej samej godziny kończy się błędem `P2002` — klient dostaje
+   informację, że termin właśnie zniknął. To jest blokada wyścigu, nie `SELECT ...
+   FOR UPDATE`.
+4. Odwołanie kasuje `SlotLock` i ustawia status `CANCELLED`, więc godzina wraca do
+   puli. Inne zmiany statusu zostawiają blokadę.
+5. Ostatnia możliwa godzina startu to **15:00** — 60-minutowa robota i tak kończy
+   się o 16:00.
+
+Publiczny link potwierdzenia używa nieodgadywalnego `Booking.publicToken`, nie klucza
+głównego — URL nie ujawnia identyfikatora rekordu ani danych innych klientów.
+
+---
+
+## Wymagania
 
 - Node.js 20+
-- Docker (for Postgres) **or** a local PostgreSQL 16 database
+- Docker **albo** lokalny PostgreSQL 16
 
-## Setup
+---
+
+## Uruchomienie lokalne
 
 ```bash
 cp .env.example .env
 ```
 
-Generate a real `AUTH_SECRET`:
+Wygeneruj prawdziwy `AUTH_SECRET`:
 
 ```bash
 openssl rand -base64 32
 ```
 
-Paste it into `.env`. For local Docker Postgres the default `DATABASE_URL` already matches `docker-compose.yml`:
-
-```
-postgresql://slot:slot@localhost:5432/slot_warsztat?schema=public
-```
-
-### Option A — Docker Postgres
+### Baza — opcja A: Docker
 
 ```bash
 docker compose up -d
 ```
 
-`DATABASE_URL` in `.env.example` already matches this compose file.
+`DATABASE_URL` i `DIRECT_URL` z `.env.example` już pasują do `docker-compose.yml`.
 
-### Option B — Prisma's local Postgres (no Docker)
+### Baza — opcja B: lokalny Postgres Prismy (bez Dockera)
 
 ```bash
 npm run db:up
 ```
 
-Copy the printed `postgres://...` URL into `.env` as `DATABASE_URL`. If queries fail with “prepared statement already exists”, append `&pgbouncer=true&connection_limit=1`. Then migrate and seed as below.
+Skopiuj wypisany adres `postgres://...` do `.env` jako `DATABASE_URL` **i**
+`DIRECT_URL`. Jeśli zapytania zwracają „prepared statement already exists", dopisz
+`&pgbouncer=true&connection_limit=1` **tylko** do `DATABASE_URL`.
 
-A `DATABASE_URL` pointing at `localhost:5432` with nothing listening there is Prisma error **P1001**.
+> `DATABASE_URL` wskazujący na `localhost` bez nasłuchującej bazy to błąd Prisma
+> **P1001**.
 
-Install, migrate, seed, run:
+### Instalacja, migracje, dane, start
 
 ```bash
 npm install
-npx prisma migrate deploy
-npm run db:seed
+npm run db:deploy      # prisma migrate deploy
+npm run db:seed        # warsztat, 7 usług, mechanik, przykładowe rezerwacje
 npm run dev
 ```
 
-App: [http://localhost:3000](http://localhost:3000)
+Aplikacja: [http://localhost:3000](http://localhost:3000) · panel:
+[/login](http://localhost:3000/login)
 
-If you prefer Prisma’s interactive migrate during development:
+---
 
-```bash
-npm run db:migrate
-npm run db:seed
+## Wdrożenie (Vercel + Neon)
+
+Rekomendowane dla projektu portfolio: darmowe, bez cold startów, kanoniczne dla
+Next.js.
+
+1. **Baza — [Neon](https://neon.tech):** utwórz projekt Postgres. Z panelu weź dwa
+   connection stringi:
+   - **Pooled** (host z `-pooler`) → `DATABASE_URL`
+   - **Direct** (bez `-pooler`) → `DIRECT_URL`
+2. **Aplikacja — [Vercel](https://vercel.com):** zaimportuj repozytorium z GitHuba.
+   W *Settings → Environment Variables* ustaw:
+
+   | Zmienna | Wartość |
+   | --- | --- |
+   | `DATABASE_URL` | pooled string z Neon |
+   | `DIRECT_URL` | direct string z Neon |
+   | `AUTH_SECRET` | `openssl rand -base64 32` |
+   | `AUTH_TRUST_HOST` | `true` |
+
+3. Deploy. Skrypt `vercel-build` sam odpala `prisma generate && prisma migrate
+   deploy && next build`, więc schemat bazy tworzy się przy pierwszym wdrożeniu.
+4. **Dane demo** (raz): lokalnie z `DATABASE_URL`/`DIRECT_URL` wskazującymi na Neon
+   uruchom `npm run db:seed`.
+
+Działa też każdy inny hosting z Node 20+ i Postgresem (Railway, Render, Fly.io) —
+wystarczą te same cztery zmienne i `npm run db:deploy` przed startem.
+
+---
+
+## Skrypty
+
+| Skrypt | Działanie |
+| --- | --- |
+| `npm run dev` | serwer deweloperski (Turbopack) |
+| `npm run build` / `npm start` | build produkcyjny i start |
+| `npm run lint` | ESLint |
+| `npm run db:up` | lokalny Postgres Prismy (bez Dockera) |
+| `npm run db:deploy` | `prisma migrate deploy` |
+| `npm run db:migrate` | `prisma migrate dev` (interaktywne, w trakcie developmentu) |
+| `npm run db:seed` | warsztat, usługi, mechanik, przykładowe rezerwacje |
+| `npm run db:reset` | drop + migrate + seed (**niszczące**) |
+
+---
+
+## Struktura
+
+```
+src/
+├─ app/
+│  ├─ page.tsx                     landing + formularz rezerwacji (RSC)
+│  ├─ login/                       logowanie mechanika
+│  ├─ panel/                       grafik dnia (chroniony)
+│  ├─ rezerwacja/potwierdzenie/    publiczne potwierdzenie po tokenie
+│  ├─ actions/                     Server Actions (auth, booking, panel)
+│  └─ api/auth/[...nextauth]/      handler Auth.js
+├─ proxy.ts                        edge proxy (Next 16) — ochrona /panel
+├─ lib/
+│  ├─ slots.ts                     siatka godzin, „wolne / zajęte / minione"
+│  ├─ booking.ts                   transakcje, blokada slotu, zmiany statusu
+│  ├─ dates.ts                     obliczenia dat w Europe/Warsaw
+│  └─ validations.ts               schematy Zod
+├─ components/
+│  ├─ booking/  panel/  auth/      formularze i widoki
+│  ├─ site/                        sekcje landingu
+│  └─ motion/                      smooth scroll, kursor, reveal
+prisma/
+├─ schema.prisma
+├─ migrations/                     migracje SQL
+└─ seed.ts
 ```
 
-You can also point `DATABASE_URL` at any PostgreSQL 16 instance (create a `slot_warsztat` database first).
+---
 
-## Demo login (mechanic)
+## Czego ten MVP nie robi
 
-- Email: `mechanik@slot.dev`
-- Password: `haslo123`
-
-Seed also creates one workshop, three services (oil change, tires, inspection), and three sample bookings.
-
-## Scripts
-
-| Script | What it does |
-| --- | --- |
-| `npm run db:up` | Start Prisma’s local Postgres (no Docker) |
-| `npx prisma migrate deploy` | Apply SQL migrations |
-| `npm run db:seed` | Workshop, services, mechanic, demo bookings |
-| `npm run db:reset` | Drop, migrate, seed (destructive) |
-| `npm run build` / `npm start` | Production build |
-
-## What this MVP does not include
-
-Payments, SMS, GPS, invoices, parts inventory, AI, or multi-workshop SaaS.
+Płatności, SMS, GPS, faktury, magazyn części, AI, multi-warsztatowy SaaS. Nie ma też
+rate-limitingu na publicznej rezerwacji — dla realnego wdrożenia trzeba dołożyć
+captchę albo limit po IP.

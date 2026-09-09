@@ -17,6 +17,20 @@ PostgreSQL — nie w FullCalendar, Cal.com ani żadnym SaaS do harmonogramów.
 
 ---
 
+![Strona główna](docs/01-hero.png)
+
+![Sekcja usług](docs/02-services.png)
+
+| Rezerwacja | Potwierdzenie |
+| --- | --- |
+| ![Formularz rezerwacji](docs/03-booking.png) | ![Potwierdzenie](docs/04-confirmation.png) |
+
+| Grafik mechanika | Wersja mobilna |
+| --- | --- |
+| ![Panel mechanika](docs/05-panel.png) | ![Mobile](docs/06-mobile.png) |
+
+---
+
 ## Stack
 
 | Warstwa | Technologia |

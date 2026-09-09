@@ -39,8 +39,8 @@ export function Hero() {
       />
 
       <div className="shell relative flex flex-1 flex-col justify-center pt-32 pb-16 text-center sm:text-left">
-        <div className="flex items-center justify-center gap-3 font-mono text-xs tracking-[0.24em] text-fg-mute uppercase sm:justify-start">
-          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+        <div className="flex items-center justify-center gap-2.5 font-mono text-[0.7rem] tracking-[0.14em] text-fg-mute uppercase sm:justify-start sm:text-xs sm:tracking-[0.24em]">
+          <span className="inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-accent" />
           Warsztat samochodowy · rezerwacja online
         </div>
 

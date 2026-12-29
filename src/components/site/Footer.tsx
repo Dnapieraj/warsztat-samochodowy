@@ -8,7 +8,6 @@ const NAV_COLUMN = [
   { href: "/#uslugi", label: "Usługi" },
   { href: "/#dlaczego-my", label: "Dlaczego my" },
   { href: "/#jak-to-dziala", label: "Proces" },
-  { href: "/#opinie", label: "Opinie" },
   { href: "/#rezerwacja", label: "Rezerwacja" },
 ];
 

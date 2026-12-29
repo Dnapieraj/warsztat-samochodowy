@@ -6,7 +6,6 @@ import { HowItWorks } from "@/components/site/HowItWorks";
 import { Reveal } from "@/components/site/Reveal";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { ServicesShowcase } from "@/components/site/ServicesShowcase";
-import { Testimonials } from "@/components/site/Testimonials";
 import { WhyUs } from "@/components/site/WhyUs";
 import { getDaySlots, getWorkshop } from "@/lib/booking";
 import { todayDateKey } from "@/lib/dates";
@@ -79,7 +78,6 @@ export default async function HomePage() {
         </Reveal>
       </Section>
 
-      <Testimonials />
       <ContactSection />
     </>
   );

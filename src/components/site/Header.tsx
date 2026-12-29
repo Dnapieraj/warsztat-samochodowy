@@ -9,7 +9,6 @@ export const NAV_ITEMS = [
   { href: "/#uslugi", label: "Usługi" },
   { href: "/#dlaczego-my", label: "Dlaczego my" },
   { href: "/#jak-to-dziala", label: "Proces" },
-  { href: "/#opinie", label: "Opinie" },
   { href: "/#kontakt", label: "Kontakt" },
 ];
 
